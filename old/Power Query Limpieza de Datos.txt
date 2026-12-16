@@ -1,0 +1,46 @@
+Aquí tienes el "Caso de Estudio" completo para tus notas, incluyendo el archivo de origen (el problema) y la guía técnica de la solución (el proceso).
+📚 Práctica de Limpieza de Datos: El "Caos de las Fechas"
+1. El Problema (Archivo CSV de Origen)
+Copia este contenido en un Bloc de notas y guárdalo como practica_sucio.csv. Contiene 4 errores clásicos: Codificación, Ceros perdidos, Formatos de fecha mezclados y Datos imposibles.
+csv
+ID_Cliente,Nombre_Completo,Fecha_Venta,Monto_USD,Categoria
+00125,Maria Jose Nuñez,2024-15-05,450.50,Electronica
+00126,Sebastian Alarcon,2024/01/20,1200.00,Linea Blanca
+00589,Raul Gomez,12-05-2024,85.20,Varios
+00988,Lucia Peña,2024.06.30,150.00,Ropa
+Usa el código con precaución.
+2. La Solución Paso a Paso (Power Query)
+Paso A: Importación e Integridad
+Cargar datos: Datos > Obtener datos > Desde texto/CSV.
+Codificación: Cambiar a 65001: Unicode (UTF-8) para arreglar los nombres (Nuñez, Peña).
+Preservar ID: Si la columna ID_Cliente perdió los ceros (dice 125), cámbiala a tipo Texto de inmediato.
+Paso B: Estandarización de la Fecha
+Como las fechas vienen en formatos AAAA/MM/DD, DD-MM-AAAA y AAAA.MM.DD, usamos la técnica de "Andamiaje":
+Unificar separadores: Clic derecho en Fecha_Venta > Reemplazar valores. Cambiar / por - y luego . por -.
+Dividir: Clic derecho > Dividir columna por delimitador (guion -). Obtendrás Fecha.1, Fecha.2 y Fecha.3.
+Crear Lógica: Ve a Agregar columna > Columna personalizada y pega esta fórmula:
+powerquery
+if [Fecha_Venta.1] > 1000 then 
+    #date([Fecha_Venta.1], [Fecha_Venta.2], [Fecha_Venta.3])
+else 
+    #date([Fecha_Venta.3], [Fecha_Venta.2], [Fecha_Venta.1])
+Usa el código con precaución.
+Explicación: Si el primer número es el año (>1000), arma la fecha normal. Si no, asume que el año está al final (columna 3).
+Paso C: Manejo de Datos Corruptos
+Identificar el Error: La fila de Maria Jose dará Error porque el mes "15" no existe.
+Limpiar: Clic derecho sobre el error > Reemplazar errores > escribir la palabra null. Esto deja el campo vacío pero funcional.
+Paso D: Acabado Final
+Eliminar Andamios: Selecciona las columnas .1, .2 y .3 y dale a Quitar columnas.
+Formatear: Cambia el tipo de la nueva columna a Fecha (icono de calendario).
+Renombrar: Cambia el nombre Fecha_Final de vuelta a Fecha_Venta.
+Cargar: Clic en Cerrar y cargar.
+3. Resultado Final esperado en Excel
+ID_Cliente	Nombre_Completo	Fecha_Venta	Monto_USD	Categoria
+00125	Maria Jose Nuñez	null	450.50	Electronica
+00126	Sebastian Alarcon	20/01/2024	1200.00	Linea Blanca
+00589	Raul Gomez	12/05/2024	85.20	Varios
+00988	Lucia Peña	30/06/2024	150.00	Ropa
+Nota de Oro: Esta consulta queda grabada. Si mañana el sistema te da un archivo con 100,000 filas con los mismos errores, solo pegas el archivo en la carpeta y le das a "Actualizar" en Excel.
+¿Te gustaría que hagamos un ejercicio similar pero para limpiar nombres que vienen en mayúsculas y minúsculas mezcladas?
+
+
