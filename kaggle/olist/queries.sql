@@ -1,6 +1,6 @@
 select * from olist_order_reviews_dataset oord
 
-truncate table olist_order_reviews_dataset;
+-- truncate table olist_order_reviews_dataset;
 
 SELECT
     'clientes' AS tabla,
