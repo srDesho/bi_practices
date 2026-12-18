@@ -78,14 +78,25 @@ select count(distinct product_category_name) from olist_products_dataset;
 -- 3. Pedidos por mes
 -- Pega la consulta y describe qué meses tienen pocos pedidos. ¿Los usarías en el análisis? ¿Por qué?
 -- Contar pedidos entregados por mes y detectar meses incompletos.
+select date_trunc('month', o.order_purchase_timestamp::timestamp) mes, COUNT(o.order_id) cant_pedidos
+from olist_orders_dataset o
+where o.order_status = 'delivered'
+group by mes
+order by mes;
 
+select * from olist_orders_dataset
+WHERE order_purchase_timestamp BETWEEN '2016-09-01' AND '2016-09-31' and order_status = 'delivered';
 
+-- 4. COUNT contra COUNT DISTINCT
+-- Pega la consulta, los tres valores (suma del importe sin flete, COUNT(*) y COUNT(DISTINCT order_id)) y explica por qué los dos conteos son distintos.
+select SUM(i.price) importe_sin_flete, count(*) filas, count(distinct o.order_id) pedidos
+from olist_orders_dataset o
+join olist_order_items_dataset i
+	on o.order_id = i.order_id
+where o.order_status = 'delivered';
 
-
-
-
-
-
+select * from olist_orders_dataset;
+select * from olist_order_items_dataset;
 
 
 
