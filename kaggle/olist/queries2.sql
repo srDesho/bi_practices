@@ -99,10 +99,12 @@ select * from olist_orders_dataset;
 select * from olist_order_items_dataset;
 
 
-
-
-
-
+-- Pedidos por mes
+select date_trunc('month', o.order_purchase_timestamp::timestamp) mes, count(o.order_id) cant_pedidos
+from olist_orders_dataset o
+where o.order_status = 'delivered'
+group by mes
+order by mes;
 
 
 
